@@ -47,7 +47,20 @@ public class EnvironmentManager : MonoBehaviour
     [SerializeField]
     private float maxZ = 8f;
 
+    [Header("Target Placement")]
+    [SerializeField]
+    private bool randomizeTargetInTraining = true;
+
+    [SerializeField]
+    private bool randomizeTargetInTest = false;
+
+    [SerializeField]
+    private float minTargetDistanceFromSpawn = 6f;
+
     [Header("Obstacle Placement")]
+    [SerializeField]
+    private bool randomizeObstaclesInTest = true;
+
     [SerializeField]
     private float minDistanceFromSpawn = 2.5f;
 
@@ -60,9 +73,12 @@ public class EnvironmentManager : MonoBehaviour
     [SerializeField]
     private int maxPlacementAttempts = 100;
 
-    [Header("Episode Settings")]
+    [Header("Episode & Benchmark Settings")]
     [SerializeField]
     private float targetReachDistance = 1.2f;
+
+    [SerializeField]
+    private int benchmarkEpisodeCount = 100;
 
     private readonly List<Obstacle> obstacles = new List<Obstacle>();
     private Rigidbody robotRigidbody;
@@ -71,7 +87,19 @@ public class EnvironmentManager : MonoBehaviour
     private Vector3 targetInitialPosition;
     private Quaternion targetInitialRotation;
 
-    // Her kopyalanan TrainingArea'nýn kendi merkezini bulur
+    // Benchmark (Test Modu) takip deðiþkenleri
+    private bool episodeInitialized = false;
+    private bool episodeRecorded = false;
+    private float episodeStartStraightDistance = 0f;
+    private float episodeTraveledDistance = 0f;
+    private Vector3 lastRobotPosition;
+
+    private int testEpisodesCompleted = 0;
+    private int testSuccessCount = 0;
+    private int testCollisionCount = 0;
+    private int testTimeoutOrBoundsCount = 0;
+    private float totalPathEfficiencySum = 0f;
+
     private Vector3 AreaCenter => transform.parent != null ? transform.parent.position : transform.position;
 
     private void Awake()
@@ -102,20 +130,44 @@ public class EnvironmentManager : MonoBehaviour
         }
     }
 
+    private void FixedUpdate()
+    {
+        if (mode == EnvironmentMode.Test && episodeInitialized && !episodeRecorded && robot != null)
+        {
+            episodeTraveledDistance += HorizontalDistance(robot.position, lastRobotPosition);
+            lastRobotPosition = robot.position;
+        }
+    }
+
     public void ResetEnvironment()
     {
+        // Önceki bölüm çarpma veya hedefe ulaþma olmadan (MaxStep zaman aþýmýyla) bittiyse test sayacýna iþle
+        if (mode == EnvironmentMode.Test && episodeInitialized && !episodeRecorded)
+        {
+            RecordTestEpisode(EpisodeEndReason.OutOfBounds);
+        }
+
         obstacleHit = false;
 
         ResetRobot();
         ResetTarget();
 
-        if (mode == EnvironmentMode.Training)
+        if (mode == EnvironmentMode.Training || randomizeObstaclesInTest)
         {
             RandomizeObstacles();
         }
         else
         {
             ResetObstaclesToInitialPositions();
+        }
+
+        if (robot != null && target != null)
+        {
+            episodeInitialized = true;
+            episodeRecorded = false;
+            episodeTraveledDistance = 0f;
+            lastRobotPosition = robot.position;
+            episodeStartStraightDistance = HorizontalDistance(robot.position, target.position);
         }
     }
 
@@ -142,7 +194,42 @@ public class EnvironmentManager : MonoBehaviour
             return;
         }
 
-        target.SetPositionAndRotation(targetInitialPosition, targetInitialRotation);
+        bool shouldRandomizeTarget =
+            (mode == EnvironmentMode.Training && randomizeTargetInTraining) ||
+            (mode == EnvironmentMode.Test && randomizeTargetInTest);
+
+        if (shouldRandomizeTarget)
+        {
+            Vector3 center = AreaCenter;
+            bool targetPlaced = false;
+
+            for (int attempt = 0; attempt < maxPlacementAttempts; attempt++)
+            {
+                Vector3 candidateTarget = new Vector3(
+                    center.x + Random.Range(minX, maxX),
+                    targetInitialPosition.y,
+                    center.z + Random.Range(minZ, maxZ)
+                );
+
+                if (spawnPoint != null && HorizontalDistance(candidateTarget, spawnPoint.position) < minTargetDistanceFromSpawn)
+                {
+                    continue;
+                }
+
+                target.SetPositionAndRotation(candidateTarget, targetInitialRotation);
+                targetPlaced = true;
+                break;
+            }
+
+            if (!targetPlaced)
+            {
+                target.SetPositionAndRotation(targetInitialPosition, targetInitialRotation);
+            }
+        }
+        else
+        {
+            target.SetPositionAndRotation(targetInitialPosition, targetInitialRotation);
+        }
     }
 
     private void ResetObstaclesToInitialPositions()
@@ -164,7 +251,6 @@ public class EnvironmentManager : MonoBehaviour
 
             for (int attempt = 0; attempt < maxPlacementAttempts; attempt++)
             {
-                // Engelleri artýk her sahanýn kendi merkezine göre yerleþtirir
                 Vector3 candidatePosition = new Vector3(
                     center.x + Random.Range(minX, maxX),
                     obstacle.transform.position.y,
@@ -230,10 +316,16 @@ public class EnvironmentManager : MonoBehaviour
         obstacleHit = true;
     }
 
+    public void NotifyEpisodeEnd(EpisodeEndReason reason)
+    {
+        RecordTestEpisode(reason);
+    }
+
     public EpisodeEndReason CheckEpisodeEnd()
     {
         if (obstacleHit)
         {
+            RecordTestEpisode(EpisodeEndReason.ObstacleCollision);
             return EpisodeEndReason.ObstacleCollision;
         }
 
@@ -247,11 +339,11 @@ public class EnvironmentManager : MonoBehaviour
             float distanceToTarget = HorizontalDistance(robot.position, target.position);
             if (distanceToTarget <= targetReachDistance)
             {
+                RecordTestEpisode(EpisodeEndReason.TargetReached);
                 return EpisodeEndReason.TargetReached;
             }
         }
 
-        // Sýnýr kontrolü artýk dünya koordinatýna deðil, robotun kendi sahasýna (localPosition) göre yapýlýr
         Vector3 localPos = robot.localPosition;
         if (
             localPos.y < -1f ||
@@ -261,10 +353,69 @@ public class EnvironmentManager : MonoBehaviour
             localPos.z > 10.5f
         )
         {
+            RecordTestEpisode(EpisodeEndReason.OutOfBounds);
             return EpisodeEndReason.OutOfBounds;
         }
 
         return EpisodeEndReason.None;
+    }
+
+    private void RecordTestEpisode(EpisodeEndReason reason)
+    {
+        if (mode != EnvironmentMode.Test || episodeRecorded)
+        {
+            return;
+        }
+
+        episodeRecorded = true;
+        testEpisodesCompleted++;
+
+        if (reason == EpisodeEndReason.TargetReached)
+        {
+            testSuccessCount++;
+            float safeTraveled = Mathf.Max(episodeTraveledDistance, episodeStartStraightDistance);
+            float efficiency = episodeStartStraightDistance > 0f
+                ? Mathf.Clamp01(episodeStartStraightDistance / safeTraveled) * 100f
+                : 100f;
+            totalPathEfficiencySum += efficiency;
+        }
+        else if (reason == EpisodeEndReason.ObstacleCollision)
+        {
+            testCollisionCount++;
+        }
+        else
+        {
+            testTimeoutOrBoundsCount++;
+        }
+
+        if (testEpisodesCompleted >= benchmarkEpisodeCount)
+        {
+            float successRate = (testSuccessCount / (float)testEpisodesCompleted) * 100f;
+            float collisionRate = (testCollisionCount / (float)testEpisodesCompleted) * 100f;
+            float timeoutRate = (testTimeoutOrBoundsCount / (float)testEpisodesCompleted) * 100f;
+            float avgEfficiency = testSuccessCount > 0 ? totalPathEfficiencySum / testSuccessCount : 0f;
+
+            string areaName = transform.parent != null ? transform.parent.name : gameObject.name;
+            Debug.Log(
+                $"=== [{areaName}] {testEpisodesCompleted} BÖLÜMLÜK TEST SONUCU ===\n" +
+                $"Baþarý Oraný (Hedefe Ulaþma): %{successRate:F1} ({testSuccessCount}/{testEpisodesCompleted})\n" +
+                $"Çarpýþma Oraný: %{collisionRate:F1} ({testCollisionCount}/{testEpisodesCompleted})\n" +
+                $"Zaman Aþýmý / Sýnýr Dýþý: %{timeoutRate:F1} ({testTimeoutOrBoundsCount}/{testEpisodesCompleted})\n" +
+                $"Ortalama Rota Verimliliði: %{avgEfficiency:F1}"
+            );
+
+            ResetBenchmarkStats();
+        }
+    }
+
+    [ContextMenu("TEST - Reset Benchmark Stats")]
+    public void ResetBenchmarkStats()
+    {
+        testEpisodesCompleted = 0;
+        testSuccessCount = 0;
+        testCollisionCount = 0;
+        testTimeoutOrBoundsCount = 0;
+        totalPathEfficiencySum = 0f;
     }
 
     [ContextMenu("TEST - Reset Environment")]

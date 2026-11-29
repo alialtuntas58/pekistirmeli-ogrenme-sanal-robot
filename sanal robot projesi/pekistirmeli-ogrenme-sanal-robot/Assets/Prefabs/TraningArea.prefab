@@ -966,7 +966,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 201e15365f0b4f246a84a17746a030bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnvironmentManager
-  mode: 0
+  mode: 1
   robot: {fileID: 610876749598909528}
   spawnPoint: {fileID: 9212546257773239636}
   target: {fileID: 8936562076288359735}
@@ -975,11 +975,14 @@ MonoBehaviour:
   maxX: 8
   minZ: -8
   maxZ: 8
+  randomizeTargetInTraining: 1
+  minTargetDistanceFromSpawn: 6
   minDistanceFromSpawn: 2.5
   minDistanceFromTarget: 2.5
   minDistanceBetweenObstacles: 2.5
   maxPlacementAttempts: 100
   targetReachDistance: 1.2
+  benchmarkEpisodeCount: 100
 --- !u!114 &492970659103317891
 MonoBehaviour:
   m_ObjectHideFlags: 0

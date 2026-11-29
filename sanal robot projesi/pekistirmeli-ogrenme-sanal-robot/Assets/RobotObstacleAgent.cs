@@ -27,6 +27,7 @@ public class RobotObstacleAgent : Agent
 
     private bool episodeEnding;
     private float previousDistanceToTarget;
+    private float previousTurnInput;
 
     public override void Initialize()
     {
@@ -39,6 +40,7 @@ public class RobotObstacleAgent : Agent
     public override void OnEpisodeBegin()
     {
         episodeEnding = false;
+        previousTurnInput = 0f;
 
         if (environmentManager == null)
         {
@@ -88,7 +90,7 @@ public class RobotObstacleAgent : Agent
 
         movement.Move(moveInput, turnInput, moveSpeed, turnSpeed);
 
-        // Güçlendirilmiş yaklaşma ödülü
+        // Yaklaşma ödülü
         if (target != null)
         {
             float currentDistance = Vector3.Distance(transform.localPosition, target.localPosition);
@@ -97,11 +99,21 @@ public class RobotObstacleAgent : Agent
             previousDistanceToTarget = currentDistance;
         }
 
-        // Düşürülmüş adım cezası (süre dolsa bile çarpmaktan daha az ceza)
+        // Sürüş akıcılığı (ani sağ-sol zig-zag titremesini önler)
+        float turnDelta = Mathf.Abs(turnInput - previousTurnInput);
+        AddReward(-0.0003f * turnDelta);
+        previousTurnInput = turnInput;
+
+        // Adım cezası
         AddReward(-0.0005f);
 
-        if (transform.localPosition.y < -1.0f)
+        if (!episodeEnding && transform.localPosition.y < -1.0f)
         {
+            episodeEnding = true;
+            if (environmentManager != null)
+            {
+                environmentManager.NotifyEpisodeEnd(EpisodeEndReason.OutOfBounds);
+            }
             AddReward(-2.0f);
             EndEpisode();
         }
@@ -126,13 +138,25 @@ public class RobotObstacleAgent : Agent
 
     private void OnCollisionEnter(Collision collision)
     {
+        if (episodeEnding) return;
+
         if (collision.gameObject.CompareTag("Target"))
         {
+            episodeEnding = true;
+            if (environmentManager != null)
+            {
+                environmentManager.NotifyEpisodeEnd(EpisodeEndReason.TargetReached);
+            }
             AddReward(2.5f);
             EndEpisode();
         }
-        else if (collision.gameObject.CompareTag("Obstacle") || collision.gameObject.tag == "Wall")
+        else if (collision.gameObject.CompareTag("Obstacle") || collision.gameObject.CompareTag("Wall"))
         {
+            episodeEnding = true;
+            if (environmentManager != null)
+            {
+                environmentManager.NotifyEpisodeEnd(EpisodeEndReason.ObstacleCollision);
+            }
             AddReward(-2.0f);
             EndEpisode();
         }
@@ -140,13 +164,25 @@ public class RobotObstacleAgent : Agent
 
     private void OnTriggerEnter(Collider other)
     {
+        if (episodeEnding) return;
+
         if (other.CompareTag("Target"))
         {
+            episodeEnding = true;
+            if (environmentManager != null)
+            {
+                environmentManager.NotifyEpisodeEnd(EpisodeEndReason.TargetReached);
+            }
             AddReward(2.5f);
             EndEpisode();
         }
-        else if (other.CompareTag("Obstacle") || other.tag == "Wall")
+        else if (other.CompareTag("Obstacle") || other.CompareTag("Wall"))
         {
+            episodeEnding = true;
+            if (environmentManager != null)
+            {
+                environmentManager.NotifyEpisodeEnd(EpisodeEndReason.ObstacleCollision);
+            }
             AddReward(-2.0f);
             EndEpisode();
         }
@@ -158,6 +194,11 @@ public class RobotObstacleAgent : Agent
             return;
 
         episodeEnding = true;
+
+        if (environmentManager != null)
+        {
+            environmentManager.NotifyEpisodeEnd(reason);
+        }
 
         if (reason == EpisodeEndReason.TargetReached)
         {
