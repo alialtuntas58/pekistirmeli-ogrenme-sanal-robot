@@ -1,0 +1,29 @@
+{
+    "RobotAvoidance": {
+        "checkpoints": [
+            {
+                "steps": 1013,
+                "file_path": "results\\asama1_test\\RobotAvoidance\\RobotAvoidance-1013.onnx",
+                "reward": -0.5450000762939453,
+                "creation_time": 1793196544.7426667,
+                "auxillary_file_paths": [
+                    "results\\asama1_test\\RobotAvoidance\\RobotAvoidance-1013.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1013,
+            "file_path": "results\\asama1_test\\RobotAvoidance.onnx",
+            "reward": -0.5450000762939453,
+            "creation_time": 1793196544.7426667,
+            "auxillary_file_paths": [
+                "results\\asama1_test\\RobotAvoidance\\RobotAvoidance-1013.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.8.0+cpu"
+    }
+}

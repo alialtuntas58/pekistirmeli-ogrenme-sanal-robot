@@ -26,6 +26,7 @@ public class RobotObstacleAgent : Agent
     [SerializeField] private EnvironmentManager environmentManager;
 
     private bool episodeEnding;
+    private float previousDistanceToTarget;
 
     public override void Initialize()
     {
@@ -48,10 +49,14 @@ public class RobotObstacleAgent : Agent
         environmentManager.ResetEnvironment();
 
         movement.ResetPose(
-
             transform.position,
             transform.rotation
         );
+
+        if (target != null)
+        {
+            previousDistanceToTarget = Vector3.Distance(transform.localPosition, target.localPosition);
+        }
     }
 
     public override void CollectObservations(VectorSensor sensor)
@@ -78,19 +83,26 @@ public class RobotObstacleAgent : Agent
 
     public override void OnActionReceived(ActionBuffers actions)
     {
-        // Continuous Actions = 2 (İleri/Geri Hareket ve Dönüş)
         float moveInput = actions.ContinuousActions[0];
         float turnInput = actions.ContinuousActions[1];
 
         movement.Move(moveInput, turnInput, moveSpeed, turnSpeed);
 
-        // Hedefe daha hızlı ulaşmasını teşvik etmek için adım başı ufak ceza
-        AddReward(-0.001f);
+        // Güçlendirilmiş yaklaşma ödülü
+        if (target != null)
+        {
+            float currentDistance = Vector3.Distance(transform.localPosition, target.localPosition);
+            float distanceDelta = previousDistanceToTarget - currentDistance;
+            AddReward(distanceDelta * 0.03f);
+            previousDistanceToTarget = currentDistance;
+        }
 
-        // Platformdan aşağı düşerse ceza ver ve bölümü bitir
+        // Düşürülmüş adım cezası (süre dolsa bile çarpmaktan daha az ceza)
+        AddReward(-0.0005f);
+
         if (transform.localPosition.y < -1.0f)
         {
-            AddReward(-1.0f);
+            AddReward(-2.0f);
             EndEpisode();
         }
     }
@@ -107,8 +119,8 @@ public class RobotObstacleAgent : Agent
             ((keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) ? 1f : 0f) -
             ((keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) ? 1f : 0f);
 #else
-        continuousActions[0] = Input.GetAxis("Vertical");   // W-S veya Yukarı-Aşağı Ok
-        continuousActions[1] = Input.GetAxis("Horizontal"); // A-D veya Sol-Sağ Ok
+        continuousActions[0] = Input.GetAxis("Vertical");
+        continuousActions[1] = Input.GetAxis("Horizontal");
 #endif
     }
 
@@ -116,12 +128,12 @@ public class RobotObstacleAgent : Agent
     {
         if (collision.gameObject.CompareTag("Target"))
         {
-            AddReward(1.0f); // Hedefe ulaşma büyük pozitif ödül
+            AddReward(2.5f);
             EndEpisode();
         }
         else if (collision.gameObject.CompareTag("Obstacle") || collision.gameObject.tag == "Wall")
         {
-            AddReward(-1.0f); // Engele çarpma cezası
+            AddReward(-2.0f);
             EndEpisode();
         }
     }
@@ -130,12 +142,12 @@ public class RobotObstacleAgent : Agent
     {
         if (other.CompareTag("Target"))
         {
-            AddReward(1.0f); // Hedefe ulaşma büyük pozitif ödül
+            AddReward(2.5f);
             EndEpisode();
         }
         else if (other.CompareTag("Obstacle") || other.tag == "Wall")
         {
-            AddReward(-1.0f); // Engele çarpma cezası
+            AddReward(-2.0f);
             EndEpisode();
         }
     }
@@ -149,14 +161,14 @@ public class RobotObstacleAgent : Agent
 
         if (reason == EpisodeEndReason.TargetReached)
         {
-            AddReward(1.0f);
+            AddReward(2.5f);
         }
         else if (
             reason == EpisodeEndReason.ObstacleCollision ||
             reason == EpisodeEndReason.OutOfBounds
         )
         {
-            AddReward(-1.0f);
+            AddReward(-2.0f);
         }
 
         EndEpisode();

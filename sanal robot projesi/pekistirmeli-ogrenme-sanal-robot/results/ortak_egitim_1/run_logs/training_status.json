@@ -1,0 +1,29 @@
+{
+    "RobotAvoidance": {
+        "checkpoints": [
+            {
+                "steps": 94145,
+                "file_path": "results\\ortak_egitim_1\\RobotAvoidance\\RobotAvoidance-94145.onnx",
+                "reward": -1.999000146985054,
+                "creation_time": 1795704505.8939526,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_1\\RobotAvoidance\\RobotAvoidance-94145.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 94145,
+            "file_path": "results\\ortak_egitim_1\\RobotAvoidance.onnx",
+            "reward": -1.999000146985054,
+            "creation_time": 1795704505.8939526,
+            "auxillary_file_paths": [
+                "results\\ortak_egitim_1\\RobotAvoidance\\RobotAvoidance-94145.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.8.0+cpu"
+    }
+}

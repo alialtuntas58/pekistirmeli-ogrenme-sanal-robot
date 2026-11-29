@@ -29,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -10, y: 1, z: 0}
-  m_LocalScale: {x: -0.5, y: 2, z: 20}
+  m_LocalScale: {x: 0.5, y: 2, z: 20}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1432987547010196764}
@@ -237,6 +237,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa2773b04401c02429f2e377781c6453, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Obstacle
+  isMoving: 0
+  moveAxis: 2
+  moveSpeed: 2.5
+  moveDistance: 3.5
+  arenaLimit: 8.2
 --- !u!1 &1134348948347695194
 GameObject:
   m_ObjectHideFlags: 0
@@ -362,6 +367,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa2773b04401c02429f2e377781c6453, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Obstacle
+  isMoving: 1
+  moveAxis: 2
+  moveSpeed: 2.5
+  moveDistance: 3.5
+  arenaLimit: 8.2
 --- !u!1 &1664696566263297728
 GameObject:
   m_ObjectHideFlags: 0
@@ -1146,6 +1156,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa2773b04401c02429f2e377781c6453, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Obstacle
+  isMoving: 1
+  moveAxis: 2
+  moveSpeed: 2.5
+  moveDistance: 3.5
+  arenaLimit: 8.2
 --- !u!1001 &3391355196042953956
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1223,6 +1238,30 @@ PrefabInstance:
     - target: {fileID: 615318240449105698, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
       propertyPath: m_Name
       value: Robot_Explorer
+      objectReference: {fileID: 0}
+    - target: {fileID: 2020475723855025675, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
+      propertyPath: m_MaxRayDegrees
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 2020475723855025675, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
+      propertyPath: m_RaysPerDirection
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 2020475723855025675, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
+      propertyPath: m_SphereCastRadius
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 2020475723855025675, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
+      propertyPath: m_ObservationStacks
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2501389831370206015, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
+      propertyPath: m_Model
+      value: 
+      objectReference: {fileID: 5022602860645237092, guid: 0da721b4b91f9c04e8697b9d43d518aa, type: 3}
+    - target: {fileID: 2501389831370206015, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
+      propertyPath: m_BehaviorType
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4239311255931370247, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
       propertyPath: m_LocalPosition.x

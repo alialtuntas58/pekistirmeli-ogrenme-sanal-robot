@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-
 public class EnvironmentManager : MonoBehaviour
 {
     public enum EnvironmentMode
@@ -65,66 +64,49 @@ public class EnvironmentManager : MonoBehaviour
     [SerializeField]
     private float targetReachDistance = 1.2f;
 
-    private readonly List<Obstacle> obstacles =
-        new List<Obstacle>();
-
+    private readonly List<Obstacle> obstacles = new List<Obstacle>();
     private Rigidbody robotRigidbody;
-
     private bool obstacleHit = false;
 
     private Vector3 targetInitialPosition;
     private Quaternion targetInitialRotation;
 
+    // Her kopyalanan TrainingArea'nýn kendi merkezini bulur
+    private Vector3 AreaCenter => transform.parent != null ? transform.parent.position : transform.position;
 
     private void Awake()
     {
         if (robot != null)
         {
-            robotRigidbody =
-                robot.GetComponent<Rigidbody>();
+            robotRigidbody = robot.GetComponent<Rigidbody>();
         }
 
         if (target != null)
         {
-            targetInitialPosition =
-                target.position;
-
-            targetInitialRotation =
-                target.rotation;
+            targetInitialPosition = target.position;
+            targetInitialRotation = target.rotation;
         }
 
         if (obstacleRoot == null)
         {
-            Debug.LogError(
-                "EnvironmentManager: Obstacle Root atanmamýþ!"
-            );
-
+            Debug.LogError("EnvironmentManager: Obstacle Root atanmamýþ!");
             return;
         }
 
-        Obstacle[] foundObstacles =
-            obstacleRoot.GetComponentsInChildren<Obstacle>();
-
+        Obstacle[] foundObstacles = obstacleRoot.GetComponentsInChildren<Obstacle>();
         obstacles.AddRange(foundObstacles);
 
         foreach (Obstacle obstacle in obstacles)
         {
             obstacle.SaveInitialTransform();
         }
-
-        Debug.Log(
-            "EnvironmentManager hazýr. Bulunan obstacle sayýsý: "
-            + obstacles.Count
-        );
     }
-
 
     public void ResetEnvironment()
     {
         obstacleHit = false;
 
         ResetRobot();
-
         ResetTarget();
 
         if (mode == EnvironmentMode.Training)
@@ -135,37 +117,23 @@ public class EnvironmentManager : MonoBehaviour
         {
             ResetObstaclesToInitialPositions();
         }
-
-        Debug.Log(
-            "Environment resetlendi. Mod: "
-            + mode
-        );
     }
-
 
     private void ResetRobot()
     {
-
         if (robot == null || spawnPoint == null)
         {
             return;
         }
 
-        robot.SetPositionAndRotation(
-            spawnPoint.position,
-            spawnPoint.rotation
-        );
+        robot.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
 
         if (robotRigidbody != null)
         {
-            robotRigidbody.linearVelocity =
-                Vector3.zero;
-
-            robotRigidbody.angularVelocity =
-                Vector3.zero;
+            robotRigidbody.linearVelocity = Vector3.zero;
+            robotRigidbody.angularVelocity = Vector3.zero;
         }
     }
-
 
     private void ResetTarget()
     {
@@ -174,12 +142,8 @@ public class EnvironmentManager : MonoBehaviour
             return;
         }
 
-        target.SetPositionAndRotation(
-            targetInitialPosition,
-            targetInitialRotation
-        );
+        target.SetPositionAndRotation(targetInitialPosition, targetInitialRotation);
     }
-
 
     private void ResetObstaclesToInitialPositions()
     {
@@ -189,79 +153,47 @@ public class EnvironmentManager : MonoBehaviour
         }
     }
 
-
     private void RandomizeObstacles()
     {
-        List<Vector3> placedPositions =
-            new List<Vector3>();
+        List<Vector3> placedPositions = new List<Vector3>();
+        Vector3 center = AreaCenter;
 
         foreach (Obstacle obstacle in obstacles)
         {
             bool positionFound = false;
 
-            for (
-                int attempt = 0;
-                attempt < maxPlacementAttempts;
-                attempt++
-            )
+            for (int attempt = 0; attempt < maxPlacementAttempts; attempt++)
             {
-                Vector3 candidatePosition =
-                    new Vector3(
-                        Random.Range(minX, maxX),
+                // Engelleri artýk her sahanýn kendi merkezine göre yerleþtirir
+                Vector3 candidatePosition = new Vector3(
+                    center.x + Random.Range(minX, maxX),
+                    obstacle.transform.position.y,
+                    center.z + Random.Range(minZ, maxZ)
+                );
 
-                        obstacle.transform.position.y,
-
-                        Random.Range(minZ, maxZ)
-                    );
-
-                if (!IsValidObstaclePosition(
-                        candidatePosition,
-                        placedPositions))
+                if (!IsValidObstaclePosition(candidatePosition, placedPositions))
                 {
                     continue;
                 }
 
-                obstacle.SetPosition(
-                    candidatePosition
-                );
-
-                placedPositions.Add(
-                    candidatePosition
-                );
-
+                obstacle.SetPosition(candidatePosition);
+                placedPositions.Add(candidatePosition);
                 positionFound = true;
-
-                Debug.Log(
-                    obstacle.name
-                    + " yeni pozisyon: "
-                    + candidatePosition
-                );
-
                 break;
             }
 
             if (!positionFound)
             {
-                Debug.LogWarning(
-                    obstacle.name
-                    + " için uygun rastgele pozisyon bulunamadý."
-                );
+                Debug.LogWarning(obstacle.name + " için uygun rastgele pozisyon bulunamadý.");
             }
         }
     }
 
-
-    private bool IsValidObstaclePosition(
-        Vector3 candidate,
-        List<Vector3> placedPositions)
+    private bool IsValidObstaclePosition(Vector3 candidate, List<Vector3> placedPositions)
     {
-
         if (spawnPoint != null)
         {
-            if (HorizontalDistance(
-                    candidate,
-                    spawnPoint.position)
-                < minDistanceFromSpawn)
+            if (HorizontalDistance(candidate, spawnPoint.position) < minDistanceFromSpawn)
             {
                 return false;
             }
@@ -269,24 +201,15 @@ public class EnvironmentManager : MonoBehaviour
 
         if (target != null)
         {
-            if (HorizontalDistance(
-                    candidate,
-                    target.position)
-                < minDistanceFromTarget)
+            if (HorizontalDistance(candidate, target.position) < minDistanceFromTarget)
             {
                 return false;
             }
         }
 
-        foreach (
-            Vector3 otherPosition
-            in placedPositions
-        )
+        foreach (Vector3 otherPosition in placedPositions)
         {
-            if (HorizontalDistance(
-                    candidate,
-                    otherPosition)
-                < minDistanceBetweenObstacles)
+            if (HorizontalDistance(candidate, otherPosition) < minDistanceBetweenObstacles)
             {
                 return false;
             }
@@ -295,43 +218,23 @@ public class EnvironmentManager : MonoBehaviour
         return true;
     }
 
-
-    private float HorizontalDistance(
-        Vector3 a,
-        Vector3 b)
+    private float HorizontalDistance(Vector3 a, Vector3 b)
     {
-        Vector2 pointA =
-            new Vector2(
-                a.x,
-                a.z
-            );
-
-        Vector2 pointB =
-            new Vector2(
-                b.x,
-                b.z
-            );
-
-        return Vector2.Distance(
-            pointA,
-            pointB
-        );
+        Vector2 pointA = new Vector2(a.x, a.z);
+        Vector2 pointB = new Vector2(b.x, b.z);
+        return Vector2.Distance(pointA, pointB);
     }
-
 
     public void RegisterObstacleHit()
     {
         obstacleHit = true;
     }
 
-
     public EpisodeEndReason CheckEpisodeEnd()
     {
-
         if (obstacleHit)
         {
-            return
-                EpisodeEndReason.ObstacleCollision;
+            return EpisodeEndReason.ObstacleCollision;
         }
 
         if (robot == null)
@@ -341,50 +244,37 @@ public class EnvironmentManager : MonoBehaviour
 
         if (target != null)
         {
-            float distanceToTarget =
-                HorizontalDistance(
-                    robot.position,
-                    target.position
-                );
-
-            if (
-                distanceToTarget
-                <= targetReachDistance
-            )
+            float distanceToTarget = HorizontalDistance(robot.position, target.position);
+            if (distanceToTarget <= targetReachDistance)
             {
-                return  
-                    EpisodeEndReason.TargetReached;
+                return EpisodeEndReason.TargetReached;
             }
         }
 
+        // Sýnýr kontrolü artýk dünya koordinatýna deðil, robotun kendi sahasýna (localPosition) göre yapýlýr
+        Vector3 localPos = robot.localPosition;
         if (
-            robot.position.y < -1f ||
-            robot.position.x < -10.5f ||
-            robot.position.x > 10.5f ||
-            robot.position.z < -10.5f ||
-            robot.position.z > 10.5f
+            localPos.y < -1f ||
+            localPos.x < -10.5f ||
+            localPos.x > 10.5f ||
+            localPos.z < -10.5f ||
+            localPos.z > 10.5f
         )
         {
-            return
-                EpisodeEndReason.OutOfBounds;
+            return EpisodeEndReason.OutOfBounds;
         }
 
         return EpisodeEndReason.None;
     }
-
 
     [ContextMenu("TEST - Reset Environment")]
     private void TestResetEnvironment()
     {
         if (!Application.isPlaying)
         {
-            Debug.LogWarning(
-                "Önce Play tuþuna basmalýsýn."
-            );
-
+            Debug.LogWarning("Önce Play tuþuna basmalýsýn.");
             return;
         }
-
         ResetEnvironment();
     }
 
@@ -396,7 +286,6 @@ public class EnvironmentManager : MonoBehaviour
             Debug.LogWarning("Önce Play moduna gir.");
             return;
         }
-
         Debug.Log("Episode sonucu: " + CheckEpisodeEnd());
     }
 
@@ -408,9 +297,7 @@ public class EnvironmentManager : MonoBehaviour
             Debug.LogWarning("Önce Play moduna gir.");
             return;
         }
-
         RegisterObstacleHit();
-
         Debug.Log("Episode sonucu: " + CheckEpisodeEnd());
     }
 }
