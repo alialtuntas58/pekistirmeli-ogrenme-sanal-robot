@@ -34,6 +34,12 @@ public class RobotObstacleAgent : Agent
     private float previousTurnInput;
     private readonly Collider[] nearbyColliders = new Collider[24];
 
+    // Robot hız gözlemi takibi
+    private Vector3 lastFixedPosition;
+    private float lastFixedYaw;
+    private Vector2 currentLocalVelocity;
+    private float currentYawRate;
+
     public override void Initialize()
     {
         rb = GetComponent<Rigidbody>();
@@ -60,10 +66,37 @@ public class RobotObstacleAgent : Agent
             transform.rotation
         );
 
+        lastFixedPosition = transform.position;
+        lastFixedYaw = transform.eulerAngles.y;
+        currentLocalVelocity = Vector2.zero;
+        currentYawRate = 0f;
+
         if (target != null)
         {
             previousDistanceToTarget = Vector3.Distance(transform.localPosition, target.localPosition);
         }
+    }
+
+    private void FixedUpdate()
+    {
+        float dt = Time.fixedDeltaTime;
+        if (dt <= 0f) return;
+
+        Vector3 worldDelta = transform.position - lastFixedPosition;
+        Vector3 localVel = transform.InverseTransformDirection(worldDelta / dt);
+
+        float maxMove = Mathf.Max(moveSpeed, 0.01f);
+        currentLocalVelocity = new Vector2(
+            Mathf.Clamp(localVel.x / maxMove, -1.5f, 1.5f),
+            Mathf.Clamp(localVel.z / maxMove, -1.5f, 1.5f)
+        );
+
+        float deltaYaw = Mathf.DeltaAngle(lastFixedYaw, transform.eulerAngles.y);
+        float maxTurn = Mathf.Max(turnSpeed, 1f);
+        currentYawRate = Mathf.Clamp((deltaYaw / dt) / maxTurn, -1.5f, 1.5f);
+
+        lastFixedPosition = transform.position;
+        lastFixedYaw = transform.eulerAngles.y;
     }
 
     public override void CollectObservations(VectorSensor sensor)
@@ -84,8 +117,14 @@ public class RobotObstacleAgent : Agent
             sensor.AddObservation(0f);
         }
 
-        // 3. Robotun mevcut ileri yönü (3 Gözlem: X, Y, Z) -> Toplam = 7 Gözlem
+        // 3. Robotun mevcut ileri yönü (3 Gözlem: X, Y, Z)
         sensor.AddObservation(transform.forward);
+
+        // 4. Robotun yerel hızı (2 Gözlem: yan ve ileri/geri hız)
+        sensor.AddObservation(currentLocalVelocity);
+
+        // 5. Robotun açısal dönüş hızı (1 Gözlem) -> Toplam = 10 Gözlem
+        sensor.AddObservation(currentYawRate);
     }
 
     public override void OnActionReceived(ActionBuffers actions)
@@ -104,7 +143,7 @@ public class RobotObstacleAgent : Agent
             previousDistanceToTarget = currentDistance;
         }
 
-        // Sürüş akıcılığı (ani sağ-sol zig-zag titremesini önler)
+        // Sürüş akıcılığı
         float turnDelta = Mathf.Abs(turnInput - previousTurnInput);
         AddReward(-0.0003f * turnDelta);
         previousTurnInput = turnInput;

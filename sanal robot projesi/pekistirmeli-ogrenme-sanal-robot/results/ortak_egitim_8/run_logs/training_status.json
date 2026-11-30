@@ -1,0 +1,65 @@
+{
+    "RobotAvoidance": {
+        "checkpoints": [
+            {
+                "steps": 499990,
+                "file_path": "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-499990.onnx",
+                "reward": 1.984181403934669,
+                "creation_time": 1796054897.4029446,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-499990.pt"
+                ]
+            },
+            {
+                "steps": 999978,
+                "file_path": "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-999978.onnx",
+                "reward": 1.9159128717146814,
+                "creation_time": 1796056257.6472187,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-999978.pt"
+                ]
+            },
+            {
+                "steps": 1000033,
+                "file_path": "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-1000033.onnx",
+                "reward": 1.9393946620050904,
+                "creation_time": 1796056257.6863737,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-1000033.pt"
+                ]
+            },
+            {
+                "steps": 1499990,
+                "file_path": "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-1499990.onnx",
+                "reward": 2.2569228714704512,
+                "creation_time": 1796059354.0592692,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-1499990.pt"
+                ]
+            },
+            {
+                "steps": 1500025,
+                "file_path": "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-1500025.onnx",
+                "reward": 2.266067731029847,
+                "creation_time": 1796059354.100551,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-1500025.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1500025,
+            "file_path": "results\\ortak_egitim_8\\RobotAvoidance.onnx",
+            "reward": 2.266067731029847,
+            "creation_time": 1796059354.100551,
+            "auxillary_file_paths": [
+                "results\\ortak_egitim_8\\RobotAvoidance\\RobotAvoidance-1500025.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.8.0+cpu"
+    }
+}

@@ -1245,6 +1245,10 @@ PrefabInstance:
       value: Robot_Explorer
       objectReference: {fileID: 0}
     - target: {fileID: 2020475723855025675, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
+      propertyPath: m_RayLength
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 2020475723855025675, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
       propertyPath: m_MaxRayDegrees
       value: 120
       objectReference: {fileID: 0}
@@ -1263,10 +1267,14 @@ PrefabInstance:
     - target: {fileID: 2501389831370206015, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
       propertyPath: m_Model
       value: 
-      objectReference: {fileID: 5022602860645237092, guid: 33e8c7a927a84db4196fc9266482c814, type: 3}
+      objectReference: {fileID: 5022602860645237092, guid: 2f884ec817ccc6d4297e0897415c2c82, type: 3}
     - target: {fileID: 2501389831370206015, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
       propertyPath: m_BehaviorType
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2501389831370206015, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
+      propertyPath: m_BrainParameters.VectorObservationSize
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 4239311255931370247, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
       propertyPath: m_LocalPosition.x
