@@ -17,6 +17,10 @@ public class RobotObstacleAgent : Agent
     public float moveSpeed = 5f;
     public float turnSpeed = 180f;
 
+    [Header("Güvenli Mesafe (Proximity) Ayarları")]
+    [SerializeField] private float obstacleSafeDistance = 2.0f;
+    [SerializeField] private float proximityPenaltyScale = 0.005f;
+
     private Rigidbody rb;
     private RobotMovement movement;
     private Vector3 startPos;
@@ -28,6 +32,7 @@ public class RobotObstacleAgent : Agent
     private bool episodeEnding;
     private float previousDistanceToTarget;
     private float previousTurnInput;
+    private readonly Collider[] nearbyColliders = new Collider[24];
 
     public override void Initialize()
     {
@@ -104,6 +109,9 @@ public class RobotObstacleAgent : Agent
         AddReward(-0.0003f * turnDelta);
         previousTurnInput = turnInput;
 
+        // Hareketli engellere fazla yaklaşma (güvenli mesafe) cezası
+        ApplyObstacleProximityPenalty();
+
         // Adım cezası
         AddReward(-0.0005f);
 
@@ -116,6 +124,43 @@ public class RobotObstacleAgent : Agent
             }
             AddReward(-2.0f);
             EndEpisode();
+        }
+    }
+
+    private void ApplyObstacleProximityPenalty()
+    {
+        if (obstacleSafeDistance <= 0f || proximityPenaltyScale <= 0f)
+        {
+            return;
+        }
+
+        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, obstacleSafeDistance, nearbyColliders);
+        float closestDist = obstacleSafeDistance;
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider col = nearbyColliders[i];
+            if (col == null || !col.CompareTag("Obstacle"))
+            {
+                continue;
+            }
+
+            Vector3 closestPoint = col.ClosestPoint(transform.position);
+            float dist = Vector2.Distance(
+                new Vector2(transform.position.x, transform.position.z),
+                new Vector2(closestPoint.x, closestPoint.z)
+            );
+
+            if (dist < closestDist)
+            {
+                closestDist = dist;
+            }
+        }
+
+        if (closestDist < obstacleSafeDistance)
+        {
+            float dangerRatio = 1f - (closestDist / obstacleSafeDistance);
+            AddReward(-proximityPenaltyScale * dangerRatio);
         }
     }
 

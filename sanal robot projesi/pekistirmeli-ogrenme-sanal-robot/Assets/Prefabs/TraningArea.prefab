@@ -976,7 +976,9 @@ MonoBehaviour:
   minZ: -8
   maxZ: 8
   randomizeTargetInTraining: 1
+  randomizeTargetInTest: 1
   minTargetDistanceFromSpawn: 6
+  randomizeObstaclesInTest: 1
   minDistanceFromSpawn: 2.5
   minDistanceFromTarget: 2.5
   minDistanceBetweenObstacles: 2.5
@@ -1261,7 +1263,7 @@ PrefabInstance:
     - target: {fileID: 2501389831370206015, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
       propertyPath: m_Model
       value: 
-      objectReference: {fileID: 5022602860645237092, guid: 0da721b4b91f9c04e8697b9d43d518aa, type: 3}
+      objectReference: {fileID: 5022602860645237092, guid: 33e8c7a927a84db4196fc9266482c814, type: 3}
     - target: {fileID: 2501389831370206015, guid: 09e77da4a12e6de42a91ece3e1cebfd6, type: 3}
       propertyPath: m_BehaviorType
       value: 2

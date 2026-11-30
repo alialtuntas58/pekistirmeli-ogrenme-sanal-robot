@@ -1,0 +1,56 @@
+{
+    "RobotAvoidance": {
+        "checkpoints": [
+            {
+                "steps": 499955,
+                "file_path": "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-499955.onnx",
+                "reward": 1.9918080165218084,
+                "creation_time": 1796039018.4160306,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-499955.pt"
+                ]
+            },
+            {
+                "steps": 500018,
+                "file_path": "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-500018.onnx",
+                "reward": 2.0097655648365618,
+                "creation_time": 1796039018.4736836,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-500018.pt"
+                ]
+            },
+            {
+                "steps": 999969,
+                "file_path": "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-999969.onnx",
+                "reward": 2.0602792792022226,
+                "creation_time": 1796042791.8803682,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-999969.pt"
+                ]
+            },
+            {
+                "steps": 1000023,
+                "file_path": "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-1000023.onnx",
+                "reward": 2.1016475409269333,
+                "creation_time": 1796042791.9190152,
+                "auxillary_file_paths": [
+                    "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-1000023.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1000023,
+            "file_path": "results\\ortak_egitim_6\\RobotAvoidance.onnx",
+            "reward": 2.1016475409269333,
+            "creation_time": 1796042791.9190152,
+            "auxillary_file_paths": [
+                "results\\ortak_egitim_6\\RobotAvoidance\\RobotAvoidance-1000023.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.8.0+cpu"
+    }
+}
